@@ -31,6 +31,24 @@
             text-align: center;
         }
         .header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .lang-selector {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .lang-btn {
+            padding: 0.4rem 1rem;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .lang-btn:hover { background: rgba(255,255,255,0.3); }
+        .lang-btn.active { background: white; color: var(--primary); }
         .github-link {
             display: inline-flex;
             align-items: center;
@@ -150,13 +168,18 @@
 </head>
 <body>
     <header class="header">
-        <h1>AI Learning Tutor</h1>
-        <p>Personalized learning with LangChain</p>
+        <div class="lang-selector">
+            <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" onclick="setLanguage('ko')">KO</button>
+            <button class="lang-btn" onclick="setLanguage('ja')">JA</button>
+        </div>
+        <h1 id="title">AI Learning Tutor</h1>
+        <p id="subtitle">Personalized learning with LangChain</p>
         <a href="https://github.com/yoon-k/langchain-learning-tutor" class="github-link">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                 <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
             </svg>
-            View on GitHub
+            <span id="github-text">View on GitHub</span>
         </a>
     </header>
 
@@ -164,79 +187,60 @@
         <section class="demo-section">
             <aside class="sidebar">
                 <div class="panel">
-                    <h3>Choose Subject</h3>
+                    <h3 id="subject-title">Choose Subject</h3>
                     <button class="subject-btn" onclick="selectSubject('algebra')">
-                        <div class="name">📐 Algebra</div>
-                        <div class="desc">Equations, expressions, functions</div>
+                        <div class="name" id="algebra-name">📐 Algebra</div>
+                        <div class="desc" id="algebra-desc">Equations, expressions, functions</div>
                     </button>
                     <button class="subject-btn" onclick="selectSubject('python')">
-                        <div class="name">🐍 Python</div>
-                        <div class="desc">Programming fundamentals to OOP</div>
+                        <div class="name" id="python-name">🐍 Python</div>
+                        <div class="desc" id="python-desc">Programming fundamentals to OOP</div>
                     </button>
                 </div>
                 <div class="panel" id="topics-panel" style="display:none;">
-                    <h3>Topics</h3>
+                    <h3 id="topics-title">Topics</h3>
                     <div id="topics-list"></div>
                 </div>
                 <div class="panel">
-                    <h3>Learning Actions</h3>
-                    <button class="action-btn" onclick="quickMsg('explain')">📖 Explain Concept</button>
-                    <button class="action-btn" onclick="quickMsg('practice')">✏️ Practice Problems</button>
-                    <button class="action-btn" onclick="quickMsg('hint')">💡 Get a Hint</button>
-                    <button class="action-btn" onclick="quickMsg('quiz')">📝 Take Quiz</button>
-                    <button class="action-btn" onclick="quickMsg('progress')">📊 View Progress</button>
+                    <h3 id="actions-title">Learning Actions</h3>
+                    <button class="action-btn" id="action-explain" onclick="quickMsg('explain')">📖 Explain Concept</button>
+                    <button class="action-btn" id="action-practice" onclick="quickMsg('practice')">✏️ Practice Problems</button>
+                    <button class="action-btn" id="action-hint" onclick="quickMsg('hint')">💡 Get a Hint</button>
+                    <button class="action-btn" id="action-quiz" onclick="quickMsg('quiz')">📝 Take Quiz</button>
+                    <button class="action-btn" id="action-progress" onclick="quickMsg('progress')">📊 View Progress</button>
                 </div>
                 <div class="panel">
-                    <h3>Progress</h3>
-                    <div style="font-size:0.9rem;">Concepts Completed: <span id="completed">0</span></div>
+                    <h3 id="progress-title">Progress</h3>
+                    <div style="font-size:0.9rem;"><span id="completed-label">Concepts Completed:</span> <span id="completed">0</span></div>
                     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
                 </div>
             </aside>
 
             <div class="chat-area">
-                <div class="chat-messages" id="chat-messages">
-                    <div class="message assistant">
-                        <div class="message-content">
-                            <h2>Welcome! I'm your AI Learning Tutor 👋</h2>
-                            <p>I can help you learn:</p>
-                            <ul>
-                                <li><strong>Algebra</strong> - Variables, equations, quadratics</li>
-                                <li><strong>Python</strong> - Basics to object-oriented programming</li>
-                            </ul>
-                            <p><strong>What I can do:</strong></p>
-                            <ul>
-                                <li>Explain concepts clearly with examples</li>
-                                <li>Provide practice problems</li>
-                                <li>Give hints when you're stuck</li>
-                                <li>Track your progress</li>
-                            </ul>
-                            <p>Choose a subject from the left to begin! 📚</p>
-                        </div>
-                    </div>
-                </div>
+                <div class="chat-messages" id="chat-messages"></div>
                 <div class="chat-input-area">
-                    <input type="text" id="chat-input" placeholder="Ask me anything or type your answer..." onkeypress="if(event.key==='Enter')sendMsg()">
-                    <button class="send-btn" onclick="sendMsg()">Send</button>
+                    <input type="text" id="chat-input" onkeypress="if(event.key==='Enter')sendMsg()">
+                    <button class="send-btn" onclick="sendMsg()" id="send-btn">Send</button>
                 </div>
             </div>
         </section>
 
         <section class="features">
             <div class="feature-card">
-                <h3>Adaptive Learning</h3>
-                <p>Content adapts to your skill level with personalized explanations and practice problems.</p>
+                <h3 id="feature1-title">Adaptive Learning</h3>
+                <p id="feature1-desc">Content adapts to your skill level with personalized explanations and practice problems.</p>
             </div>
             <div class="feature-card">
-                <h3>Interactive Practice</h3>
-                <p>Learn by doing with instant feedback, hints, and detailed explanations.</p>
+                <h3 id="feature2-title">Interactive Practice</h3>
+                <p id="feature2-desc">Learn by doing with instant feedback, hints, and detailed explanations.</p>
             </div>
             <div class="feature-card">
-                <h3>Progress Tracking</h3>
-                <p>Track your learning journey with concept completion and quiz scores.</p>
+                <h3 id="feature3-title">Progress Tracking</h3>
+                <p id="feature3-desc">Track your learning journey with concept completion and quiz scores.</p>
             </div>
             <div class="feature-card">
-                <h3>Comprehensive Curriculum</h3>
-                <p>Structured content covering fundamentals to advanced topics.</p>
+                <h3 id="feature4-title">Comprehensive Curriculum</h3>
+                <p id="feature4-desc">Structured content covering fundamentals to advanced topics.</p>
             </div>
         </section>
 
@@ -250,37 +254,189 @@
     </div>
 
     <footer class="footer">
-        <p>Demo showcasing LangChain for educational AI applications</p>
+        <p id="footer-text">Demo showcasing LangChain for educational AI applications</p>
     </footer>
 
     <script>
+        let currentLang = 'en';
         let currentSubject = null;
         let currentConcept = null;
         let practiceMode = false;
         let completedConcepts = 0;
 
-        const subjects = {
-            algebra: {
-                name: 'Algebra',
-                topics: [
-                    { id: 'alg_variables', name: 'Variables & Expressions' },
-                    { id: 'alg_equations', name: 'Solving Equations' },
-                    { id: 'alg_quadratic', name: 'Quadratic Equations' }
-                ]
+        const i18n = {
+            en: {
+                title: "AI Learning Tutor",
+                subtitle: "Personalized learning with LangChain",
+                github: "View on GitHub",
+                subjectTitle: "Choose Subject",
+                algebraName: "📐 Algebra",
+                algebraDesc: "Equations, expressions, functions",
+                pythonName: "🐍 Python",
+                pythonDesc: "Programming fundamentals to OOP",
+                topicsTitle: "Topics",
+                actionsTitle: "Learning Actions",
+                actionExplain: "📖 Explain Concept",
+                actionPractice: "✏️ Practice Problems",
+                actionHint: "💡 Get a Hint",
+                actionQuiz: "📝 Take Quiz",
+                actionProgress: "📊 View Progress",
+                progressTitle: "Progress",
+                completedLabel: "Concepts Completed:",
+                placeholder: "Ask me anything or type your answer...",
+                send: "Send",
+                feature1Title: "Adaptive Learning",
+                feature1Desc: "Content adapts to your skill level with personalized explanations and practice problems.",
+                feature2Title: "Interactive Practice",
+                feature2Desc: "Learn by doing with instant feedback, hints, and detailed explanations.",
+                feature3Title: "Progress Tracking",
+                feature3Desc: "Track your learning journey with concept completion and quiz scores.",
+                feature4Title: "Comprehensive Curriculum",
+                feature4Desc: "Structured content covering fundamentals to advanced topics.",
+                footer: "Demo showcasing LangChain for educational AI applications",
+                selectSubjectFirst: "Please select a subject (Algebra or Python) from the left panel to begin!"
             },
-            python: {
-                name: 'Python',
-                topics: [
-                    { id: 'py_basics', name: 'Python Basics' },
-                    { id: 'py_functions', name: 'Functions' },
-                    { id: 'py_lists', name: 'Lists & Comprehensions' },
-                    { id: 'py_oop', name: 'Object-Oriented Programming' }
-                ]
+            ko: {
+                title: "AI 학습 튜터",
+                subtitle: "LangChain을 활용한 맞춤형 학습",
+                github: "GitHub에서 보기",
+                subjectTitle: "과목 선택",
+                algebraName: "📐 대수학",
+                algebraDesc: "방정식, 수식, 함수",
+                pythonName: "🐍 Python",
+                pythonDesc: "프로그래밍 기초부터 OOP까지",
+                topicsTitle: "주제",
+                actionsTitle: "학습 활동",
+                actionExplain: "📖 개념 설명",
+                actionPractice: "✏️ 연습 문제",
+                actionHint: "💡 힌트 받기",
+                actionQuiz: "📝 퀴즈 풀기",
+                actionProgress: "📊 진도 확인",
+                progressTitle: "진도",
+                completedLabel: "완료한 개념:",
+                placeholder: "질문하거나 답을 입력하세요...",
+                send: "전송",
+                feature1Title: "적응형 학습",
+                feature1Desc: "개인화된 설명과 연습 문제로 수준에 맞는 콘텐츠를 제공합니다.",
+                feature2Title: "인터랙티브 연습",
+                feature2Desc: "즉각적인 피드백, 힌트, 상세한 설명으로 직접 해보며 배웁니다.",
+                feature3Title: "진도 추적",
+                feature3Desc: "개념 완료와 퀴즈 점수로 학습 여정을 추적합니다.",
+                feature4Title: "종합적인 커리큘럼",
+                feature4Desc: "기초부터 고급 주제까지 체계적인 콘텐츠를 제공합니다.",
+                footer: "교육용 AI 애플리케이션을 위한 LangChain 데모",
+                selectSubjectFirst: "왼쪽 패널에서 과목(대수학 또는 Python)을 선택하세요!"
+            },
+            ja: {
+                title: "AI学習チューター",
+                subtitle: "LangChainを活用したパーソナライズ学習",
+                github: "GitHubで見る",
+                subjectTitle: "科目を選択",
+                algebraName: "📐 代数学",
+                algebraDesc: "方程式、式、関数",
+                pythonName: "🐍 Python",
+                pythonDesc: "プログラミングの基礎からOOPまで",
+                topicsTitle: "トピック",
+                actionsTitle: "学習アクション",
+                actionExplain: "📖 概念を説明",
+                actionPractice: "✏️ 練習問題",
+                actionHint: "💡 ヒントを得る",
+                actionQuiz: "📝 クイズに挑戦",
+                actionProgress: "📊 進捗を確認",
+                progressTitle: "進捗",
+                completedLabel: "完了した概念:",
+                placeholder: "質問するか、答えを入力してください...",
+                send: "送信",
+                feature1Title: "アダプティブラーニング",
+                feature1Desc: "パーソナライズされた説明と練習問題でレベルに合ったコンテンツを提供します。",
+                feature2Title: "インタラクティブな練習",
+                feature2Desc: "即座のフィードバック、ヒント、詳細な説明で実践しながら学びます。",
+                feature3Title: "進捗トラッキング",
+                feature3Desc: "概念の完了とクイズスコアで学習の旅を追跡します。",
+                feature4Title: "包括的なカリキュラム",
+                feature4Desc: "基礎から上級トピックまで体系的なコンテンツを提供します。",
+                footer: "教育AIアプリケーションのためのLangChainデモ",
+                selectSubjectFirst: "左のパネルから科目（代数学またはPython）を選択してください！"
+            }
+        };
+
+        const subjects = {
+            en: {
+                algebra: {
+                    name: 'Algebra',
+                    topics: [
+                        { id: 'alg_variables', name: 'Variables & Expressions' },
+                        { id: 'alg_equations', name: 'Solving Equations' },
+                        { id: 'alg_quadratic', name: 'Quadratic Equations' }
+                    ]
+                },
+                python: {
+                    name: 'Python',
+                    topics: [
+                        { id: 'py_basics', name: 'Python Basics' },
+                        { id: 'py_functions', name: 'Functions' },
+                        { id: 'py_lists', name: 'Lists & Comprehensions' },
+                        { id: 'py_oop', name: 'Object-Oriented Programming' }
+                    ]
+                }
+            },
+            ko: {
+                algebra: {
+                    name: '대수학',
+                    topics: [
+                        { id: 'alg_variables', name: '변수와 식' },
+                        { id: 'alg_equations', name: '방정식 풀기' },
+                        { id: 'alg_quadratic', name: '이차방정식' }
+                    ]
+                },
+                python: {
+                    name: 'Python',
+                    topics: [
+                        { id: 'py_basics', name: 'Python 기초' },
+                        { id: 'py_functions', name: '함수' },
+                        { id: 'py_lists', name: '리스트와 컴프리헨션' },
+                        { id: 'py_oop', name: '객체지향 프로그래밍' }
+                    ]
+                }
+            },
+            ja: {
+                algebra: {
+                    name: '代数学',
+                    topics: [
+                        { id: 'alg_variables', name: '変数と式' },
+                        { id: 'alg_equations', name: '方程式を解く' },
+                        { id: 'alg_quadratic', name: '二次方程式' }
+                    ]
+                },
+                python: {
+                    name: 'Python',
+                    topics: [
+                        { id: 'py_basics', name: 'Python基礎' },
+                        { id: 'py_functions', name: '関数' },
+                        { id: 'py_lists', name: 'リストと内包表記' },
+                        { id: 'py_oop', name: 'オブジェクト指向プログラミング' }
+                    ]
+                }
             }
         };
 
         const responses = {
-            algebra_intro: `<h2>Let's Learn Algebra! 📐</h2>
+            en: {
+                welcome: `<h2>Welcome! I'm your AI Learning Tutor 👋</h2>
+<p>I can help you learn:</p>
+<ul>
+    <li><strong>Algebra</strong> - Variables, equations, quadratics</li>
+    <li><strong>Python</strong> - Basics to object-oriented programming</li>
+</ul>
+<p><strong>What I can do:</strong></p>
+<ul>
+    <li>Explain concepts clearly with examples</li>
+    <li>Provide practice problems</li>
+    <li>Give hints when you're stuck</li>
+    <li>Track your progress</li>
+</ul>
+<p>Choose a subject from the left to begin! 📚</p>`,
+                algebra_intro: `<h2>Let's Learn Algebra! 📐</h2>
 <p>Algebra is the foundation of higher mathematics. We'll cover:</p>
 <ul>
 <li><strong>Variables & Expressions</strong> - Understanding symbols and operations</li>
@@ -288,8 +444,7 @@
 <li><strong>Quadratic Equations</strong> - ax² + bx + c = 0</li>
 </ul>
 <p>Let's start with <strong>Variables & Expressions</strong>. Say 'explain' to begin!</p>`,
-
-            python_intro: `<h2>Let's Learn Python! 🐍</h2>
+                python_intro: `<h2>Let's Learn Python! 🐍</h2>
 <p>Python is a powerful, beginner-friendly programming language. We'll cover:</p>
 <ul>
 <li><strong>Python Basics</strong> - Variables, data types, operators</li>
@@ -298,8 +453,7 @@
 <li><strong>OOP</strong> - Classes and objects</li>
 </ul>
 <p>Let's start with <strong>Python Basics</strong>. Say 'explain' to begin!</p>`,
-
-            explain_algebra: `<h2>Variables and Expressions</h2>
+                explain_algebra: `<h2>Variables and Expressions</h2>
 <p>A <strong>variable</strong> is a symbol (usually a letter) that represents an unknown value.</p>
 <p><strong>Key Points:</strong></p>
 <ul>
@@ -311,8 +465,7 @@
 <p>"Five more than a number x" → <code>x + 5</code></p>
 <p>Evaluate <code>3x + 2</code> when x = 4: <code>3(4) + 2 = 14</code></p>
 <p>Ready to practice? Say 'practice' to try some problems!</p>`,
-
-            explain_python: `<h2>Python Basics</h2>
+                explain_python: `<h2>Python Basics</h2>
 <p>Python uses simple, readable syntax that's perfect for beginners.</p>
 <p><strong>Key Points:</strong></p>
 <ul>
@@ -325,18 +478,15 @@
 age = 25
 print(f"Hello, {name}! You are {age} years old.")</code></pre>
 <p>Ready to practice? Say 'practice' to try some problems!</p>`,
-
-            practice_algebra: `<h2>Practice: Variables & Expressions</h2>
+                practice_algebra: `<h2>Practice: Variables & Expressions</h2>
 <p><strong>Problem 1 of 3:</strong></p>
 <p>Write an expression for "twice a number decreased by 3"</p>
 <p>Type your answer, or say 'hint' if you need help!</p>`,
-
-            practice_python: `<h2>Practice: Python Basics</h2>
+                practice_python: `<h2>Practice: Python Basics</h2>
 <p><strong>Problem 1 of 3:</strong></p>
 <p>What's the output of <code>17 // 5</code>?</p>
 <p>Type your answer, or say 'hint' if you need help!</p>`,
-
-            hint: `<p><strong>Hint:</strong></p>
+                hint: `<p><strong>Hint:</strong></p>
 <ul>
 <li>Think step by step</li>
 <li>Review the key concepts we discussed</li>
@@ -344,31 +494,318 @@ print(f"Hello, {name}! You are {age} years old.")</code></pre>
 <li>"Decreased by" means subtract</li>
 </ul>
 <p>Take your time and try again!</p>`,
-
-            correct: `<p><strong>Correct! Excellent work! 🎉</strong></p>
+                correct: `<p><strong>Correct! Excellent work! 🎉</strong></p>
 <p><strong>Problem 2 of 3:</strong></p>
 <p>Evaluate <code>2x² + 3x - 1</code> when x = 2</p>`,
-
-            incorrect: `<p><strong>Not quite.</strong> The correct answer is: <code>2x - 3</code></p>
+                incorrect: `<p><strong>Not quite.</strong> The correct answer is: <code>2x - 3</code></p>
 <p><em>Tip: "Twice" means × 2, "decreased by" means -</em></p>
 <hr>
 <p><strong>Problem 2 of 3:</strong></p>
 <p>Evaluate <code>2x² + 3x - 1</code> when x = 2</p>`,
-
-            complete: `<h2>Practice Complete! 🏆</h2>
+                complete: `<h2>Practice Complete! 🏆</h2>
 <p><strong>Score:</strong> 2/3 (67%)</p>
 <p><strong>Good progress!</strong> A bit more practice will help.</p>
 <p>Say 'explain' to review, or 'next' for the next topic!</p>`,
-
-            progress: `<h2>Your Learning Progress 📊</h2>
+                progress: `<h2>Your Learning Progress 📊</h2>
 <p><strong>Concepts Completed:</strong> 2</p>
 <ul>
 <li>✅ Variables & Expressions</li>
 <li>✅ Python Basics</li>
 </ul>
 <p><strong>Average Score:</strong> 75%</p>
-<p>Keep up the great work! 📚</p>`
+<p>Keep up the great work! 📚</p>`,
+                defaultHelp: `<p>I can help you with <strong>SUBJECT_NAME</strong>!</p>
+<ul>
+<li>Say 'explain' to learn the current concept</li>
+<li>Say 'practice' for problems</li>
+<li>Say 'hint' if you're stuck</li>
+<li>Say 'progress' to see your progress</li>
+</ul>`,
+                quiz: `<h2>Quiz: SUBJECT_NAME</h2>
+<p><strong>Question 1:</strong> What is a variable?</p>
+<p><strong>Question 2:</strong> Solve: x + 5 = 12</p>
+<p><strong>Question 3:</strong> What is the coefficient in 7y?</p>
+<p>Write your answers!</p>`
+            },
+            ko: {
+                welcome: `<h2>환영합니다! AI 학습 튜터입니다 👋</h2>
+<p>다음 과목을 배울 수 있습니다:</p>
+<ul>
+    <li><strong>대수학</strong> - 변수, 방정식, 이차방정식</li>
+    <li><strong>Python</strong> - 기초부터 객체지향 프로그래밍까지</li>
+</ul>
+<p><strong>제가 도와드릴 수 있는 것:</strong></p>
+<ul>
+    <li>예제와 함께 개념을 명확하게 설명</li>
+    <li>연습 문제 제공</li>
+    <li>막힐 때 힌트 제공</li>
+    <li>진도 추적</li>
+</ul>
+<p>왼쪽에서 과목을 선택하여 시작하세요! 📚</p>`,
+                algebra_intro: `<h2>대수학을 배워봅시다! 📐</h2>
+<p>대수학은 고등 수학의 기초입니다. 다음을 다룹니다:</p>
+<ul>
+<li><strong>변수와 식</strong> - 기호와 연산 이해하기</li>
+<li><strong>방정식 풀기</strong> - 미지수 값 찾기</li>
+<li><strong>이차방정식</strong> - ax² + bx + c = 0</li>
+</ul>
+<p><strong>변수와 식</strong>부터 시작합니다. '설명'이라고 말해주세요!</p>`,
+                python_intro: `<h2>Python을 배워봅시다! 🐍</h2>
+<p>Python은 초보자에게 친숙한 강력한 프로그래밍 언어입니다. 다음을 다룹니다:</p>
+<ul>
+<li><strong>Python 기초</strong> - 변수, 데이터 타입, 연산자</li>
+<li><strong>함수</strong> - 재사용 가능한 코드 블록</li>
+<li><strong>리스트</strong> - 컬렉션과 컴프리헨션</li>
+<li><strong>OOP</strong> - 클래스와 객체</li>
+</ul>
+<p><strong>Python 기초</strong>부터 시작합니다. '설명'이라고 말해주세요!</p>`,
+                explain_algebra: `<h2>변수와 식</h2>
+<p><strong>변수</strong>는 미지의 값을 나타내는 기호(보통 문자)입니다.</p>
+<p><strong>핵심 포인트:</strong></p>
+<ul>
+<li>변수는 어떤 수든 나타낼 수 있습니다</li>
+<li>식은 변수, 숫자, 연산을 결합합니다</li>
+<li>계수는 변수에 곱해지는 숫자입니다 (<code>3x</code>에서 계수는 3)</li>
+</ul>
+<p><strong>예시:</strong></p>
+<p>"어떤 수 x보다 5 큰 수" → <code>x + 5</code></p>
+<p>x = 4일 때 <code>3x + 2</code> 계산: <code>3(4) + 2 = 14</code></p>
+<p>연습할 준비가 되셨나요? '연습'이라고 말해주세요!</p>`,
+                explain_python: `<h2>Python 기초</h2>
+<p>Python은 초보자에게 완벽한 간단하고 읽기 쉬운 문법을 사용합니다.</p>
+<p><strong>핵심 포인트:</strong></p>
+<ul>
+<li>Python은 코드 블록에 들여쓰기를 사용합니다</li>
+<li>변수는 타입 선언이 필요 없습니다</li>
+<li>기본 타입: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code></li>
+</ul>
+<p><strong>예시:</strong></p>
+<pre><code>name = "Alice"
+age = 25
+print(f"안녕하세요, {name}! 당신은 {age}살입니다.")</code></pre>
+<p>연습할 준비가 되셨나요? '연습'이라고 말해주세요!</p>`,
+                practice_algebra: `<h2>연습: 변수와 식</h2>
+<p><strong>문제 1/3:</strong></p>
+<p>"어떤 수의 2배에서 3을 뺀 것"을 식으로 표현하세요</p>
+<p>답을 입력하거나, 도움이 필요하면 '힌트'라고 말해주세요!</p>`,
+                practice_python: `<h2>연습: Python 기초</h2>
+<p><strong>문제 1/3:</strong></p>
+<p><code>17 // 5</code>의 출력은 무엇인가요?</p>
+<p>답을 입력하거나, 도움이 필요하면 '힌트'라고 말해주세요!</p>`,
+                hint: `<p><strong>힌트:</strong></p>
+<ul>
+<li>단계별로 생각해보세요</li>
+<li>논의한 핵심 개념을 복습하세요</li>
+<li>"2배"는 2를 곱하는 것입니다</li>
+<li>"~에서 빼다"는 빼기입니다</li>
+</ul>
+<p>천천히 다시 시도해보세요!</p>`,
+                correct: `<p><strong>정답입니다! 훌륭해요! 🎉</strong></p>
+<p><strong>문제 2/3:</strong></p>
+<p>x = 2일 때 <code>2x² + 3x - 1</code>을 계산하세요</p>`,
+                incorrect: `<p><strong>아쉽네요.</strong> 정답은: <code>2x - 3</code></p>
+<p><em>팁: "2배"는 × 2, "~에서 빼다"는 -</em></p>
+<hr>
+<p><strong>문제 2/3:</strong></p>
+<p>x = 2일 때 <code>2x² + 3x - 1</code>을 계산하세요</p>`,
+                complete: `<h2>연습 완료! 🏆</h2>
+<p><strong>점수:</strong> 2/3 (67%)</p>
+<p><strong>좋은 진전입니다!</strong> 조금 더 연습하면 도움이 될 거예요.</p>
+<p>'설명'으로 복습하거나, '다음'으로 다음 주제로 넘어가세요!</p>`,
+                progress: `<h2>학습 진도 📊</h2>
+<p><strong>완료한 개념:</strong> 2</p>
+<ul>
+<li>✅ 변수와 식</li>
+<li>✅ Python 기초</li>
+</ul>
+<p><strong>평균 점수:</strong> 75%</p>
+<p>잘 하고 계세요! 📚</p>`,
+                defaultHelp: `<p><strong>SUBJECT_NAME</strong>을 도와드릴 수 있어요!</p>
+<ul>
+<li>'설명'으로 현재 개념 배우기</li>
+<li>'연습'으로 문제 풀기</li>
+<li>'힌트'로 도움 받기</li>
+<li>'진도'로 진행 상황 확인</li>
+</ul>`,
+                quiz: `<h2>퀴즈: SUBJECT_NAME</h2>
+<p><strong>질문 1:</strong> 변수란 무엇인가요?</p>
+<p><strong>질문 2:</strong> 풀이: x + 5 = 12</p>
+<p><strong>질문 3:</strong> 7y에서 계수는 무엇인가요?</p>
+<p>답을 작성하세요!</p>`
+            },
+            ja: {
+                welcome: `<h2>ようこそ！AI学習チューターです 👋</h2>
+<p>以下の科目を学べます：</p>
+<ul>
+    <li><strong>代数学</strong> - 変数、方程式、二次方程式</li>
+    <li><strong>Python</strong> - 基礎からオブジェクト指向プログラミングまで</li>
+</ul>
+<p><strong>私にできること：</strong></p>
+<ul>
+    <li>例を使って概念を明確に説明</li>
+    <li>練習問題を提供</li>
+    <li>困ったときにヒントを提供</li>
+    <li>進捗を追跡</li>
+</ul>
+<p>左から科目を選んで始めましょう！ 📚</p>`,
+                algebra_intro: `<h2>代数学を学びましょう！ 📐</h2>
+<p>代数学は高等数学の基礎です。以下を扱います：</p>
+<ul>
+<li><strong>変数と式</strong> - 記号と演算の理解</li>
+<li><strong>方程式を解く</strong> - 未知数の値を見つける</li>
+<li><strong>二次方程式</strong> - ax² + bx + c = 0</li>
+</ul>
+<p><strong>変数と式</strong>から始めます。「説明」と言ってください！</p>`,
+                python_intro: `<h2>Pythonを学びましょう！ 🐍</h2>
+<p>Pythonは初心者に優しい強力なプログラミング言語です。以下を扱います：</p>
+<ul>
+<li><strong>Python基礎</strong> - 変数、データ型、演算子</li>
+<li><strong>関数</strong> - 再利用可能なコードブロック</li>
+<li><strong>リスト</strong> - コレクションと内包表記</li>
+<li><strong>OOP</strong> - クラスとオブジェクト</li>
+</ul>
+<p><strong>Python基礎</strong>から始めます。「説明」と言ってください！</p>`,
+                explain_algebra: `<h2>変数と式</h2>
+<p><strong>変数</strong>は未知の値を表す記号（通常は文字）です。</p>
+<p><strong>キーポイント：</strong></p>
+<ul>
+<li>変数はどんな数でも表せます</li>
+<li>式は変数、数、演算を組み合わせます</li>
+<li>係数は変数に掛ける数です（<code>3x</code>では係数は3）</li>
+</ul>
+<p><strong>例：</strong></p>
+<p>「ある数xより5大きい数」→ <code>x + 5</code></p>
+<p>x = 4のとき<code>3x + 2</code>を計算：<code>3(4) + 2 = 14</code></p>
+<p>練習の準備はできましたか？「練習」と言ってください！</p>`,
+                explain_python: `<h2>Python基礎</h2>
+<p>Pythonは初心者に最適なシンプルで読みやすい構文を使います。</p>
+<p><strong>キーポイント：</strong></p>
+<ul>
+<li>Pythonはコードブロックにインデントを使います</li>
+<li>変数は型宣言が不要です</li>
+<li>基本型：<code>int</code>、<code>float</code>、<code>str</code>、<code>bool</code></li>
+</ul>
+<p><strong>例：</strong></p>
+<pre><code>name = "Alice"
+age = 25
+print(f"こんにちは、{name}！あなたは{age}歳です。")</code></pre>
+<p>練習の準備はできましたか？「練習」と言ってください！</p>`,
+                practice_algebra: `<h2>練習：変数と式</h2>
+<p><strong>問題 1/3：</strong></p>
+<p>「ある数の2倍から3を引いたもの」を式で表してください</p>
+<p>答えを入力するか、ヘルプが必要なら「ヒント」と言ってください！</p>`,
+                practice_python: `<h2>練習：Python基礎</h2>
+<p><strong>問題 1/3：</strong></p>
+<p><code>17 // 5</code>の出力は何ですか？</p>
+<p>答えを入力するか、ヘルプが必要なら「ヒント」と言ってください！</p>`,
+                hint: `<p><strong>ヒント：</strong></p>
+<ul>
+<li>ステップバイステップで考えてください</li>
+<li>議論したキーコンセプトを復習してください</li>
+<li>「2倍」は2を掛けることです</li>
+<li>「〜から引く」は引き算です</li>
+</ul>
+<p>ゆっくりもう一度試してください！</p>`,
+                correct: `<p><strong>正解です！素晴らしい！ 🎉</strong></p>
+<p><strong>問題 2/3：</strong></p>
+<p>x = 2のとき<code>2x² + 3x - 1</code>を計算してください</p>`,
+                incorrect: `<p><strong>惜しいです。</strong>正解は：<code>2x - 3</code></p>
+<p><em>ヒント：「2倍」は × 2、「〜から引く」は -</em></p>
+<hr>
+<p><strong>問題 2/3：</strong></p>
+<p>x = 2のとき<code>2x² + 3x - 1</code>を計算してください</p>`,
+                complete: `<h2>練習完了！ 🏆</h2>
+<p><strong>スコア：</strong> 2/3 (67%)</p>
+<p><strong>良い進歩です！</strong>もう少し練習すると助けになります。</p>
+<p>「説明」で復習するか、「次」で次のトピックへ！</p>`,
+                progress: `<h2>学習進捗 📊</h2>
+<p><strong>完了した概念：</strong> 2</p>
+<ul>
+<li>✅ 変数と式</li>
+<li>✅ Python基礎</li>
+</ul>
+<p><strong>平均スコア：</strong> 75%</p>
+<p>よく頑張っています！ 📚</p>`,
+                defaultHelp: `<p><strong>SUBJECT_NAME</strong>をお手伝いします！</p>
+<ul>
+<li>「説明」で現在の概念を学ぶ</li>
+<li>「練習」で問題を解く</li>
+<li>「ヒント」でヘルプを得る</li>
+<li>「進捗」で進行状況を確認</li>
+</ul>`,
+                quiz: `<h2>クイズ：SUBJECT_NAME</h2>
+<p><strong>質問1：</strong>変数とは何ですか？</p>
+<p><strong>質問2：</strong>解いてください：x + 5 = 12</p>
+<p><strong>質問3：</strong>7yの係数は何ですか？</p>
+<p>答えを書いてください！</p>`
+            }
         };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
+
+            // Update language buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+            });
+
+            // Update header
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('github-text').textContent = t.github;
+
+            // Update sidebar
+            document.getElementById('subject-title').textContent = t.subjectTitle;
+            document.getElementById('algebra-name').textContent = t.algebraName;
+            document.getElementById('algebra-desc').textContent = t.algebraDesc;
+            document.getElementById('python-name').textContent = t.pythonName;
+            document.getElementById('python-desc').textContent = t.pythonDesc;
+            document.getElementById('topics-title').textContent = t.topicsTitle;
+            document.getElementById('actions-title').textContent = t.actionsTitle;
+            document.getElementById('action-explain').textContent = t.actionExplain;
+            document.getElementById('action-practice').textContent = t.actionPractice;
+            document.getElementById('action-hint').textContent = t.actionHint;
+            document.getElementById('action-quiz').textContent = t.actionQuiz;
+            document.getElementById('action-progress').textContent = t.actionProgress;
+            document.getElementById('progress-title').textContent = t.progressTitle;
+            document.getElementById('completed-label').textContent = t.completedLabel;
+
+            // Update chat
+            document.getElementById('chat-input').placeholder = t.placeholder;
+            document.getElementById('send-btn').textContent = t.send;
+
+            // Update features
+            document.getElementById('feature1-title').textContent = t.feature1Title;
+            document.getElementById('feature1-desc').textContent = t.feature1Desc;
+            document.getElementById('feature2-title').textContent = t.feature2Title;
+            document.getElementById('feature2-desc').textContent = t.feature2Desc;
+            document.getElementById('feature3-title').textContent = t.feature3Title;
+            document.getElementById('feature3-desc').textContent = t.feature3Desc;
+            document.getElementById('feature4-title').textContent = t.feature4Title;
+            document.getElementById('feature4-desc').textContent = t.feature4Desc;
+
+            // Update footer
+            document.getElementById('footer-text').textContent = t.footer;
+
+            // Update topics if subject is selected
+            if (currentSubject) {
+                updateTopicsList();
+            }
+
+            // Refresh welcome message
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            addMessage(responses[lang].welcome, 'assistant');
+        }
+
+        function updateTopicsList() {
+            const topicsList = document.getElementById('topics-list');
+            const subjectData = subjects[currentLang][currentSubject];
+            topicsList.innerHTML = subjectData.topics.map(t =>
+                `<div class="topic-item" onclick="selectTopic('${t.id}')">${t.name}</div>`
+            ).join('');
+        }
 
         function selectSubject(subject) {
             currentSubject = subject;
@@ -376,20 +813,21 @@ print(f"Hello, {name}! You are {age} years old.")</code></pre>
             event.target.closest('.subject-btn').classList.add('active');
 
             const topicsPanel = document.getElementById('topics-panel');
-            const topicsList = document.getElementById('topics-list');
             topicsPanel.style.display = 'block';
 
-            topicsList.innerHTML = subjects[subject].topics.map(t =>
-                `<div class="topic-item" onclick="selectTopic('${t.id}')">${t.name}</div>`
-            ).join('');
+            updateTopicsList();
 
-            addMessage(responses[`${subject}_intro`], 'assistant');
-            currentConcept = subjects[subject].topics[0].id;
+            const r = responses[currentLang];
+            addMessage(r[`${subject}_intro`], 'assistant');
+            currentConcept = subjects[currentLang][subject].topics[0].id;
         }
 
         function selectTopic(topicId) {
             currentConcept = topicId;
-            document.querySelectorAll('.topic-item').forEach(t => t.style.background = '');
+            document.querySelectorAll('.topic-item').forEach(t => {
+                t.style.background = '';
+                t.style.color = '';
+            });
             event.target.style.background = 'var(--primary)';
             event.target.style.color = 'white';
             quickMsg('explain');
@@ -415,22 +853,31 @@ print(f"Hello, {name}! You are {age} years old.")</code></pre>
         }
 
         function getResponse(msg) {
+            const t = i18n[currentLang];
+            const r = responses[currentLang];
+
             if (!currentSubject) {
-                return "Please select a subject (Algebra or Python) from the left panel to begin!";
+                return t.selectSubjectFirst;
             }
 
-            if (msg === 'explain') {
-                return responses[`explain_${currentSubject}`] || responses.explain_algebra;
+            const subjectName = subjects[currentLang][currentSubject].name;
+
+            // Check for explain keywords
+            if (msg === 'explain' || msg === '설명' || msg === '説明') {
+                return r[`explain_${currentSubject}`] || r.explain_algebra;
             }
-            if (msg === 'practice') {
+            // Check for practice keywords
+            if (msg === 'practice' || msg === '연습' || msg === '練習') {
                 practiceMode = true;
-                return responses[`practice_${currentSubject}`] || responses.practice_algebra;
+                return r[`practice_${currentSubject}`] || r.practice_algebra;
             }
-            if (msg === 'hint') {
-                return responses.hint;
+            // Check for hint keywords
+            if (msg === 'hint' || msg === '힌트' || msg === 'ヒント') {
+                return r.hint;
             }
-            if (msg === 'progress') {
-                return responses.progress;
+            // Check for progress keywords
+            if (msg === 'progress' || msg === '진도' || msg === '進捗') {
+                return r.progress;
             }
             if (practiceMode) {
                 practiceMode = false;
@@ -439,25 +886,16 @@ print(f"Hello, {name}! You are {age} years old.")</code></pre>
                 document.getElementById('progress-fill').style.width = `${completedConcepts * 20}%`;
 
                 if (msg.includes('2x') || msg.includes('3') || msg.includes('13')) {
-                    return responses.correct;
+                    return r.correct;
                 }
-                return responses.incorrect;
+                return r.incorrect;
             }
-            if (msg === 'quiz') {
-                return `<h2>Quiz: ${subjects[currentSubject].name}</h2>
-<p><strong>Question 1:</strong> What is a variable?</p>
-<p><strong>Question 2:</strong> Solve: x + 5 = 12</p>
-<p><strong>Question 3:</strong> What is the coefficient in 7y?</p>
-<p>Write your answers!</p>`;
+            // Check for quiz keywords
+            if (msg === 'quiz' || msg === '퀴즈' || msg === 'クイズ') {
+                return r.quiz.replace('SUBJECT_NAME', subjectName);
             }
 
-            return `<p>I can help you with <strong>${subjects[currentSubject].name}</strong>!</p>
-<ul>
-<li>Say 'explain' to learn the current concept</li>
-<li>Say 'practice' for problems</li>
-<li>Say 'hint' if you're stuck</li>
-<li>Say 'progress' to see your progress</li>
-</ul>`;
+            return r.defaultHelp.replace('SUBJECT_NAME', subjectName);
         }
 
         function addMessage(content, role) {
@@ -468,6 +906,9 @@ print(f"Hello, {name}! You are {age} years old.")</code></pre>
             container.appendChild(div);
             container.scrollTop = container.scrollHeight;
         }
+
+        // Initialize
+        setLanguage('en');
     </script>
 </body>
 </html>
