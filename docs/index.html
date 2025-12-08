@@ -172,6 +172,7 @@
             <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
             <button class="lang-btn" onclick="setLanguage('ko')">KO</button>
             <button class="lang-btn" onclick="setLanguage('ja')">JA</button>
+            <button class="lang-btn" onclick="setLanguage('zh')">ZH</button>
         </div>
         <h1 id="title">AI Learning Tutor</h1>
         <p id="subtitle">Personalized learning with LangChain</p>
@@ -357,6 +358,37 @@
                 feature4Desc: "基礎から上級トピックまで体系的なコンテンツを提供します。",
                 footer: "教育AIアプリケーションのためのLangChainデモ",
                 selectSubjectFirst: "左のパネルから科目（代数学またはPython）を選択してください！"
+            },
+            zh: {
+                title: "AI学习导师",
+                subtitle: "使用LangChain的个性化学习",
+                github: "在GitHub上查看",
+                subjectTitle: "选择科目",
+                algebraName: "📐 代数",
+                algebraDesc: "方程、表达式、函数",
+                pythonName: "🐍 Python",
+                pythonDesc: "编程基础到面向对象",
+                topicsTitle: "主题",
+                actionsTitle: "学习活动",
+                actionExplain: "📖 解释概念",
+                actionPractice: "✏️ 练习题",
+                actionHint: "💡 获取提示",
+                actionQuiz: "📝 进行测验",
+                actionProgress: "📊 查看进度",
+                progressTitle: "进度",
+                completedLabel: "完成的概念：",
+                placeholder: "问我任何问题或输入您的答案...",
+                send: "发送",
+                feature1Title: "自适应学习",
+                feature1Desc: "内容根据您的技能水平调整，提供个性化的解释和练习题。",
+                feature2Title: "互动练习",
+                feature2Desc: "通过即时反馈、提示和详细解释边做边学。",
+                feature3Title: "进度跟踪",
+                feature3Desc: "通过概念完成和测验分数跟踪您的学习旅程。",
+                feature4Title: "全面的课程",
+                feature4Desc: "涵盖从基础到高级主题的结构化内容。",
+                footer: "展示LangChain教育AI应用的演示",
+                selectSubjectFirst: "请从左侧面板选择科目（代数或Python）开始！"
             }
         };
 
@@ -415,6 +447,25 @@
                         { id: 'py_functions', name: '関数' },
                         { id: 'py_lists', name: 'リストと内包表記' },
                         { id: 'py_oop', name: 'オブジェクト指向プログラミング' }
+                    ]
+                }
+            },
+            zh: {
+                algebra: {
+                    name: '代数',
+                    topics: [
+                        { id: 'alg_variables', name: '变量与表达式' },
+                        { id: 'alg_equations', name: '解方程' },
+                        { id: 'alg_quadratic', name: '二次方程' }
+                    ]
+                },
+                python: {
+                    name: 'Python',
+                    topics: [
+                        { id: 'py_basics', name: 'Python基础' },
+                        { id: 'py_functions', name: '函数' },
+                        { id: 'py_lists', name: '列表与推导式' },
+                        { id: 'py_oop', name: '面向对象编程' }
                     ]
                 }
             }
@@ -738,6 +789,112 @@ print(f"こんにちは、{name}！あなたは{age}歳です。")</code></pre>
 <p><strong>質問2：</strong>解いてください：x + 5 = 12</p>
 <p><strong>質問3：</strong>7yの係数は何ですか？</p>
 <p>答えを書いてください！</p>`
+            },
+            zh: {
+                welcome: `<h2>欢迎！我是您的AI学习导师 👋</h2>
+<p>我可以帮您学习：</p>
+<ul>
+    <li><strong>代数</strong> - 变量、方程、二次方程</li>
+    <li><strong>Python</strong> - 基础到面向对象编程</li>
+</ul>
+<p><strong>我能做什么：</strong></p>
+<ul>
+    <li>用例子清楚地解释概念</li>
+    <li>提供练习题</li>
+    <li>在您遇到困难时给出提示</li>
+    <li>跟踪您的进度</li>
+</ul>
+<p>从左侧选择科目开始！📚</p>`,
+                algebra_intro: `<h2>让我们学习代数！📐</h2>
+<p>代数是高等数学的基础。我们将涵盖：</p>
+<ul>
+<li><strong>变量与表达式</strong> - 理解符号和运算</li>
+<li><strong>解方程</strong> - 找到未知值</li>
+<li><strong>二次方程</strong> - ax² + bx + c = 0</li>
+</ul>
+<p>让我们从<strong>变量与表达式</strong>开始。说'解释'开始！</p>`,
+                python_intro: `<h2>让我们学习Python！🐍</h2>
+<p>Python是一种强大且对初学者友好的编程语言。我们将涵盖：</p>
+<ul>
+<li><strong>Python基础</strong> - 变量、数据类型、运算符</li>
+<li><strong>函数</strong> - 可重用的代码块</li>
+<li><strong>列表</strong> - 集合和推导式</li>
+<li><strong>OOP</strong> - 类和对象</li>
+</ul>
+<p>让我们从<strong>Python基础</strong>开始。说'解释'开始！</p>`,
+                explain_algebra: `<h2>变量和表达式</h2>
+<p><strong>变量</strong>是表示未知值的符号（通常是字母）。</p>
+<p><strong>关键点：</strong></p>
+<ul>
+<li>变量可以表示任何数字</li>
+<li>表达式结合变量、数字和运算</li>
+<li>系数是乘以变量的数字（在<code>3x</code>中，系数是3）</li>
+</ul>
+<p><strong>例子：</strong></p>
+<p>"比数字x大五" → <code>x + 5</code></p>
+<p>当x = 4时计算<code>3x + 2</code>：<code>3(4) + 2 = 14</code></p>
+<p>准备练习了吗？说'练习'试试一些题目！</p>`,
+                explain_python: `<h2>Python基础</h2>
+<p>Python使用简单、可读的语法，非常适合初学者。</p>
+<p><strong>关键点：</strong></p>
+<ul>
+<li>Python使用缩进表示代码块</li>
+<li>变量不需要类型声明</li>
+<li>基本类型：<code>int</code>、<code>float</code>、<code>str</code>、<code>bool</code></li>
+</ul>
+<p><strong>例子：</strong></p>
+<pre><code>name = "Alice"
+age = 25
+print(f"你好，{name}！你{age}岁了。")</code></pre>
+<p>准备练习了吗？说'练习'试试一些题目！</p>`,
+                practice_algebra: `<h2>练习：变量与表达式</h2>
+<p><strong>题目1/3：</strong></p>
+<p>写出"一个数的两倍减3"的表达式</p>
+<p>输入您的答案，或如需帮助说'提示'！</p>`,
+                practice_python: `<h2>练习：Python基础</h2>
+<p><strong>题目1/3：</strong></p>
+<p><code>17 // 5</code>的输出是什么？</p>
+<p>输入您的答案，或如需帮助说'提示'！</p>`,
+                hint: `<p><strong>提示：</strong></p>
+<ul>
+<li>一步一步思考</li>
+<li>复习我们讨论的关键概念</li>
+<li>"两倍"意味着乘以2</li>
+<li>"减"意味着减去</li>
+</ul>
+<p>慢慢来，再试一次！</p>`,
+                correct: `<p><strong>正确！干得好！🎉</strong></p>
+<p><strong>题目2/3：</strong></p>
+<p>当x = 2时计算<code>2x² + 3x - 1</code></p>`,
+                incorrect: `<p><strong>不太对。</strong>正确答案是：<code>2x - 3</code></p>
+<p><em>提示："两倍"意味着× 2，"减"意味着-</em></p>
+<hr>
+<p><strong>题目2/3：</strong></p>
+<p>当x = 2时计算<code>2x² + 3x - 1</code></p>`,
+                complete: `<h2>练习完成！🏆</h2>
+<p><strong>分数：</strong>2/3 (67%)</p>
+<p><strong>进步很好！</strong>再多练习一点会有帮助。</p>
+<p>说'解释'复习，或'下一个'进入下一主题！</p>`,
+                progress: `<h2>您的学习进度📊</h2>
+<p><strong>完成的概念：</strong>2</p>
+<ul>
+<li>✅ 变量与表达式</li>
+<li>✅ Python基础</li>
+</ul>
+<p><strong>平均分数：</strong>75%</p>
+<p>继续保持！📚</p>`,
+                defaultHelp: `<p>我可以帮您学习<strong>SUBJECT_NAME</strong>！</p>
+<ul>
+<li>说'解释'学习当前概念</li>
+<li>说'练习'做题目</li>
+<li>说'提示'获得帮助</li>
+<li>说'进度'查看进度</li>
+</ul>`,
+                quiz: `<h2>测验：SUBJECT_NAME</h2>
+<p><strong>问题1：</strong>什么是变量？</p>
+<p><strong>问题2：</strong>解：x + 5 = 12</p>
+<p><strong>问题3：</strong>7y中的系数是什么？</p>
+<p>写下您的答案！</p>`
             }
         };
 
@@ -863,20 +1020,20 @@ print(f"こんにちは、{name}！あなたは{age}歳です。")</code></pre>
             const subjectName = subjects[currentLang][currentSubject].name;
 
             // Check for explain keywords
-            if (msg === 'explain' || msg === '설명' || msg === '説明') {
+            if (msg === 'explain' || msg === '설명' || msg === '説明' || msg === '解释') {
                 return r[`explain_${currentSubject}`] || r.explain_algebra;
             }
             // Check for practice keywords
-            if (msg === 'practice' || msg === '연습' || msg === '練習') {
+            if (msg === 'practice' || msg === '연습' || msg === '練習' || msg === '练习') {
                 practiceMode = true;
                 return r[`practice_${currentSubject}`] || r.practice_algebra;
             }
             // Check for hint keywords
-            if (msg === 'hint' || msg === '힌트' || msg === 'ヒント') {
+            if (msg === 'hint' || msg === '힌트' || msg === 'ヒント' || msg === '提示') {
                 return r.hint;
             }
             // Check for progress keywords
-            if (msg === 'progress' || msg === '진도' || msg === '進捗') {
+            if (msg === 'progress' || msg === '진도' || msg === '進捗' || msg === '进度') {
                 return r.progress;
             }
             if (practiceMode) {
@@ -891,7 +1048,7 @@ print(f"こんにちは、{name}！あなたは{age}歳です。")</code></pre>
                 return r.incorrect;
             }
             // Check for quiz keywords
-            if (msg === 'quiz' || msg === '퀴즈' || msg === 'クイズ') {
+            if (msg === 'quiz' || msg === '퀴즈' || msg === 'クイズ' || msg === '测验') {
                 return r.quiz.replace('SUBJECT_NAME', subjectName);
             }
 
